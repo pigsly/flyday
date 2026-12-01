@@ -11,9 +11,17 @@ from project_module.ProjectManager import ProjectManager
 conf_config_path = "conf/config.json"
 conf_projects_path = "conf/projects.json"
 conf_projects_tasks_path = "conf/projects_tasks.json"
+conf_leaves_path = "conf/leaves.json"
 
 with open(conf_projects_tasks_path, 'r', encoding='utf-8') as f:
     task_categories = json.load(f)
+
+def load_leaves():
+    """Load leaves data from conf/leaves.json"""
+    if os.path.exists(conf_leaves_path):
+        with open(conf_leaves_path, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return {}
 
 # Ask user for date
 # 獲取當前日期
@@ -55,13 +63,26 @@ def generate_priority_work_schedule_with_total_hours_alternating(date, pm, task_
                                                                 max_work_hours=8):
     print(f"Alternating Approach start...")                         
 
+    # Load leaves data and check if this date has leave hours
+    leaves_data = load_leaves()
+    leave_hours = leaves_data.get(date, 0)
+    
+    # Adjust max work hours based on leave
+    effective_work_hours = max_work_hours - leave_hours
+    print(f"日期: {date}, 原工作時數: {max_work_hours}, 請假時數: {leave_hours}, 有效工作時數: {effective_work_hours}")
+
     # projects =  [project for project in pm.projects if project['remaining_hours'] > 0]
 
     with open(output_csv_path, mode='w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
         writer.writerow(['Date', 'Project Name', 'Project ID', 'Task Name', 'Work Hours'])
 
-        remaining_work_hours = max_work_hours  # Remaining work hours for the day
+        # Add leave entry if there are leave hours
+        if leave_hours > 0:
+            writer.writerow([date, 'Special Leave', 'P00000000', 'Special Leave', leave_hours])
+            print(f"已添加請假記錄: {date} - {leave_hours} 小時")
+
+        remaining_work_hours = effective_work_hours  # Remaining work hours for the day
 
         # Calculate median total hours for determining short-term and long-term projects
         median_total_hours = sorted([project['total_hours'] for project in pm.projects])[len(pm.projects) // 2]
@@ -146,12 +167,26 @@ def generate_priority_work_schedule_with_total_hours_alternating(date, pm, task_
 # produce a file to output_csv_path
 def generate_priority_work_schedule_with_total_hours(date, pm, task_categories, output_csv_path,
                                                      max_work_hours=8):
-    print(f"LongestJobFirst Approach start...")                                                                      
+    print(f"LongestJobFirst Approach start...")
+    
+    # Load leaves data and check if this date has leave hours
+    leaves_data = load_leaves()
+    leave_hours = leaves_data.get(date, 0)
+    
+    # Adjust max work hours based on leave
+    effective_work_hours = max_work_hours - leave_hours
+    print(f"日期: {date}, 原工作時數: {max_work_hours}, 請假時數: {leave_hours}, 有效工作時數: {effective_work_hours}")
+                                                                         
     with open(output_csv_path, mode='w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
         writer.writerow(['Date', 'Project Name', 'Project ID', 'Task Name', 'Work Hours'])
 
-        remaining_work_hours = max_work_hours  # Remaining work hours for the day
+        # Add leave entry if there are leave hours
+        if leave_hours > 0:
+            writer.writerow([date, 'Special Leave', 'P00000000', 'Special Leave', leave_hours])
+            print(f"已添加請假記錄: {date} - {leave_hours} 小時")
+
+        remaining_work_hours = effective_work_hours  # Remaining work hours for the day
 
         for project_details in sorted(pm.projects, key=lambda x: x['priority']):
             project_id = project_details['id']
