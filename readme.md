@@ -108,6 +108,21 @@ After installation, you can use the provided commands to manage your tasks.
    ```
    undo
    ```
+
+5. **leave**  
+   Manage leave hours for specific dates. When you have partial or full-day leave, use this command to record leave hours. The system will automatically adjust your daily work schedule and subtract leave hours from the maximum work hours for that day.
+   
+   ```
+   leave
+   ```
+   
+   Features:
+   - Prompts for date (MM/DD format) with current date as default
+   - Accepts leave hours in 0.5-hour increments (e.g., 0.5, 1, 1.5, 2, etc.)
+   - Stores leave data in `conf/leaves.json`
+   - Shows warning when overwriting existing leave records
+   - Displays current leave summary after saving
+   - When generating schedule for a leave day, automatically adds a "Special Leave" entry with project ID P00000000
    
    Remember, just as migrations in databases, once you've established a routine with Flyday, make it a habit to check your task schedule regularly using the `info` command, and `migrate` your task to your Schedule.csv.
 
